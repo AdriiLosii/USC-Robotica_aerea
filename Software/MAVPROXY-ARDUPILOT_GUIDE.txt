@@ -1,0 +1,180 @@
+- Despegue básico:
+mode GUIDED (cambiar modo del dron a guiado)
+arm throttle (armar dron | opuesto: /disarm)
+takeoff 10 (despegar a una altura de 10m)
+mode LAND (cambiar modo a aterrizaje)
+
+
+
+- Visualizar y modificar parámetros:
+param show DISARM_DELAY (muestra el valor de dicho parámetro)
+param set DISARM_DELAY 60 (modifica el valor de dicho parámetro al valor 60) (se mantiene entre simulaciones)
+
+
+
+- (EJEMPLO) Para cambiar la velocidad de simulación:
+param show SIM_SPEEDUP
+param set SIM_SPEEDUP 5
+
+
+
+- Ejecutar el módulo de editor de parámetros (modificar parámetros con la interfaz):
+module load paramedit
+
+
+
+- Volar a localización específica:
+Opción más fácil: Botón derecho en el mapa y seleccionar "Fly To", después especificar altura
+
+
+
+- Volar en una dirección específica:
+Uso: position x y z
+	Positive x means move x meters forward.
+	Negative x means move x meters backward.
+	Positive y means move y meters right.
+	Negative y means move y meters left.
+	Positive z means lose z meters altitude.
+	Negative z means gain z meters altitude.
+
+Ejemplo:
+arm throttle
+takeoff 10
+position 0 50 0 (volar 50m a la derecha)
+position 0 -50 0 (volar 50m a la izquierda)
+position 50 0 0 (volar 50m hacia delante)
+position -50 0 0 (volar 50m hacia atrás)
+position 0 0 -10 (subir 10m de altura)
+position 0 0 10 (bajar 10m de altura)
+
+
+
+- Comandos del sistema:
+En la carpeta donde ejecutamos Mavproxy, crear y modificar:
+touch mavproxy_commands.scr
+gedit mavproxy_commands.scr:
+	time
+	time
+	status
+	watch VIBRATION
+	watch	(IMPORTANTE: agregar un ENTER al final para que este comando se ejecute)
+
+
+
+- Creación de misiones:
+wp list (mirar si hay waypoints creados)
+wp clear (borrar waypoints)
+module load misseditor (cargar el módulo de editor de misiones)
+En dicho editor:
+	- Click en "Read WPS" (debería de cambiar de "UNSYNCED" a "SYNCED")
+	- Cambiar altura a la deseada i.e.: 100
+	- Pulsar "Add Below"
+	- Modifico la línea dado que el primer comando debe ser "NAV_TAKEOFF"
+	- Click izquierdo en el mapa (copia coordenadas automáticamente)
+	- Pulsar "Add Below"
+	- Modificar altura si quiero
+	- (Repetir con otro punto)
+	- Para volver al punto de inicio tras recorrer los waypoints deseados puslo en "Add Below"
+	- Modifico esta última línea poniendo "NAV_RETURN_TO_LAUNCH" y ponemos todo a "0.0"
+	- Pulso "Write WPS" (aparece en "Console" que se ha recibido el plan y se dibuja en el mapa)
+	- Pulso "Read WPS" (se actualiza la posición de home)
+En la ventana de comandos:
+long MAV_CMD_MISSION_START 0 0 0 0 0 0 0 (aparece en "Console": "Mission: 1 Takeoff")
+
+Para empezar la misión:
+arm throttle
+mode AUTO
+long MAV_CMD_MISSION_START 0 0 0 0 0 0 0
+
+
+
+- Creación de barreras (regulares):
+fence list (mirar si hay barreras creadas)
+fence clear (borrar barreras)
+fence enable (activar barreras)
+fence disable (desactivar barreras)
+param set FENCE_ENABLE 1 (activar barreras)
+param set FENCE_ENABLE 0 (desactivar barreras)
+Prueba:
+arm throttle
+mode GUIDED
+takeoff 20
+fence ENABLE
+param show FENCE_RADIUS
+module load misseditor
+	- seleccionar punto lejano a una altura de 20m
+module unload misseditor
+mode AUTO	<- NO DEJA
+(empieza a ejecutarse la misión, aparece en la consola "Fence breached" y el dron empieza a volver a home location)
+param show FENCE_ALT_MAX
+param set FENCE_ALT_MAX 50
+module load misseditor
+	- seleccionar punto próximo a una altura de 60m
+module unload misseditor
+mode GUIDED
+takeoff 10
+mode AUTO
+
+
+
+- Creación de RALLY Points
+(Son "checkpoints" en donde el dron puede despegar en caso de activarse el modo RTL.
+Si no hay ningún RALLY point cerca (definido por "RALLY_LIMIT_KM") vuelve a home automáticamente. También se define "RTL_ALT", que es la altura de seguridad a la que
+asciende el dron antes de ir a un RALLY point o a home)
+rally list (mirar si hay rally points creados)
+rally clear (borrar rally points)
+click derecho en el mapa "Rally>Add" y especificar altura
+
+
+
+- Módulo Horizon
+module load horizon
+(Información general del dron: modo, waypoint actual/waypoints totales, (distancia a waypoint,tiempo hasta waypoint), etc.)
+
+
+
+- Sobreescritura de comandos RC (RC Override)
+rc 1 (Roll):
+	x>1500 roll derecha
+	x<1500 roll izquierda
+	x=1500 no roll pero manda mensaje
+rc 2 (Pitch):
+	x>1500 pitch hacia atrás
+	x<1500 pitch hacia delante
+	x=1500 no pitch pero manda mensaje
+rc 3 (Throttle):
+	x>1500 gana altura (en modo LOITER)
+	x<1500 pierde altura (en modo LOITER)
+	x=1500 mantiene altura (en modo LOITER)
+rc 4 (Yaw):
+	x>1500 yaw en el sentido de las agujas del reloj
+	x<1500 yaw en el sentido opuesto a las agujas del reloj
+	x=1500 no yaw pero manda mensaje
+
+
+
+- Creación de barreras (poligonales):
+Si cargamos el editor de parámetros:
+module load paramedit
+
+Y buscamos con "Search": FENCE_
+	- FENCE_TYPE: 0="Max altitude", 1=Circulo en home, 2=Polígono, 7=Todo
+	- FENCE_RADIUS: Radio de la barrera
+	- FENCE_ENABLE: 0 o 1 (desactivar o activar barreras)
+	- FENCE_ACTION: 0 o 1 (significa que intenta ir a rally point (RTL) y si no puede aterriza (LAND)
+Tras realizar las modificaciones, pulsar "Write" para enviar los parámeros al vehículo.
+
+Ahora para crear la barrera:
+Botón derecho en el mapa "Fence>Draw Inclusion Poly", tras esto ir haciendo click izquierda para dibujar el polígono hasta que solo quede un eslabón y entonces click derecho y ya se cierra (se pone en verde).
+Si el dron sale de la barrera, ahora cambia a modo RTL, volviendo a home.
+
+
+
+- Mostrar gráfica de datos en tiempo real (NO FUNCIONA COMO DICE EN EL GUIÓN?)
+module load graph (cargar el módulo gráfico)
+graph MESSAGE_NAME.FIELD_NAME (se utiliza para graficar un dato en específico)
+graph legend MESSAGE_NAME1.FIELD_NAME1 LEGEND_NAME (se utiliza para agregar una leyenda al gráfico)
+Por ejemplo:
+graph VFR_HUB.alt (muestra la altitud sobre el nivel del mar)
+graph (VHR_HUD.at -584) (para quitarle el nivel del mar)
+graph legend (GLOBAL_POSITION_INT.relative_alt/1000.0) (para mostrar la altitud relativa con leyenda)

@@ -1,0 +1,4 @@
+uORB: API asincrona de mensajería tipo publicador/suscriptor (similar a ROS)
+uorb top -> Muestra la frecuencia de publicación de cada topic en tiempo real
+Significado de columnas: NOMBRE | MULTI-INSTANCE INDEX | NUM. SUSCRIPTORES | FREC. PUBLICACIÓN [Hz] | NUM. MENSAJES PERDIDOS X SEGUNDO | TAMAÑO DE COLA
+listener battery_status -> Comando equivalente a: subscriber battery_status en ROS, a través de él podemos obtener información del topic battery_status

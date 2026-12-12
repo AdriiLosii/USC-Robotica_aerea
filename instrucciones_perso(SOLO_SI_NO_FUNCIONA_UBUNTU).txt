@@ -1,0 +1,51 @@
+---Pixhawk (PX4)---
+**MÁQUINA VIRTUAL**
+New terminal 0:
+cd robotica_aerea
+./???
+
+New terminal 1:
+(Lanzar estación de control de tierra)
+cd robotica_aerea
+./QGroundControl.AppImage
+
+
+
+---Ardupilot---
+**DOCKER (WINDOWS)**
+Arrancar Docker Desktop
+Arrancar Windows PowerShell
+mkdir aerea
+cd aerea
+docker pull robertorobotica/ubuntu_20_ardupilot_vnc:v1
+docker images
+docker volume create ardu_sim
+docker volume ls
+docker run -it --rm -p 6080:80 -v ardu_sim:/home/ardupilot/ardu_sim --name ardupilot robertorobotica/ubuntu_20_ardupilot_vnc:v1
+(EN EL NAVEGADOR -> http://127.0.0.1:6080):
+	New terminal 0:
+	sudo chmod 777 /home/ardupilot/ardu_sim
+	sudo chown -R ardupilot /home/ardupilot/ardu_sim
+	su - ardupilot
+	cd ardupilot
+	chmod +x ~/.profile
+	~/.profile
+	cd ArduCopter
+	sim_vehicle.py -w
+	[Ctrl + C]
+	sim_vehicle.py --console --map
+	cd
+	cd ardu_sim/
+	ls
+	mkdir parameters
+	cp -a ~/ardupilot/build/sitl/bin/ .
+	cp ~/ardupilot/Tools/autotest/default_params/copter.parm ~/ardu_sim/parameters/copter.parm
+
+	New terminal 1:
+	su - ardupilot
+	cd ardu_sim
+	cd && mkdir -p ardu_sim/logs && cd ardu_sim/logs/
+	cd
+	cd /ardu_sim/bin/
+	./arducopter -S --model + --speedup 1 --defaults parameters/copter.parm -I0
+	

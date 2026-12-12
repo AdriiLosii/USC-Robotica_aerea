@@ -1,0 +1,51 @@
+- Ejecutar autopiloto PixHawk (PX4-Autopilot):
+Ejecutar simulación de autopiloto (Pixhawk) con sistema operativo (NuttX OS):
+Dentro del directorio ~/PX4-Autopilot/:
+make px4_sitl jmavsim
+
+- Ejecutar estación de control de tierra (QGroundControl):
+En la carpeta donde esté el archivo "QGroundControl.AppImage":
+./QGroundControl.AppImage
+
+--------------------------------------------------------------------------------
+(Previamente debemos cerrar PX4-Autopilot y QGroundControl)
+- Ejecutar autopiloto Ardupilot con estación de tierra (MAVProxy):
+En el directorio ~/ardupilot/ArduCopter/:
+sim_vehicle.py --console --map
+
+(si fuese necesario reestablecer configuración):
+sim_vehicle.py -w
+
+- Ejecutar las sesiones (screens):
+En el directorio ~/ardupilot/ardu_sim/:
+./ardu_sim.sh
+screen -ls (comprobar)
+killall screen (cerrar todas las sesiones)
+screen -S vehicle -X quit (cerrar sesión del vehículo)
+screen -S proxy -X quit (cerrar sesión del proxy)
+
+- Conectarnos al vehículo con estación de control de tierra MAVProxy:
+En el directorio ~/ardupilot/ardu_sim/logs/:
+mavproxy.py --master 127.0.0.1:14550
+
+
+
+- Resumiendo (3 comandos para ejecutar):
+En el directorio ~/ardupilot/ardu_sim/:
+./ardu_sim.sh (lanzar sesiones)
+screen -ls (comprobación)
+mavproxy.py --master=udp:127.0.0.1:14550 --console --map (abrir control de tierra y conectar a la vez)
+
+
+--------------------------------------------------------------------------------
+DIFERENCIAS PRINCIPALES:
+• MAVProxy es una herramienta poderosa y flexible para usuarios avanzados que
+prefieren el control detallado y la capacidad de automatizar procesos mediante
+comandos en la consola o scripts. Es ideal para configuraciones más técnicas,
+telemetría de bajo nivel y desarrollo de software.
+
+• QGroundControl y otras GCS gráficas como MissiónEditor: solución más
+visual y accesible, ideal para pilotos que prefieren una interfaz gráfica para
+gestionar drones, crear misiones, y monitorear el vuelo. Es más intuitivo y
+adecuado para usuarios que no necesitan trabajar directamente con comandos
+MAVLink.

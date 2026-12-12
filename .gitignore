@@ -1,0 +1,10 @@
+# Python / Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# SO
+.DS_Store
+
+# Secuencias de imágenes de la P04 (demasiado grandes para GitHub, ver README)
+Practicas/P04/sequences/

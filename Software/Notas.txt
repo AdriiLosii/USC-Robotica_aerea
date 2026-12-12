@@ -1,0 +1,4 @@
+Faltan los directorios:
+- "ardupilot"
+- "PX4-Autopilot"
+que contienen el software necesario. No se han subido debido a sus grandes dimensiones.
